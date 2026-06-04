@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matt's Tech Support</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand:    #0f62fe;
+      --brand-dk: #0043ce;
+      --accent:   #42be65;
+      --warn:     #f1c21b;
+      --danger:   #da1e28;
+      --bg:       #f4f4f4;
+      --surface:  #ffffff;
+      --border:   #e0e0e0;
+      --text:     #161616;
+      --muted:    #6f6f6f;
+      --radius:   10px;
+      --shadow:   0 4px 24px rgba(0,0,0,.10);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ────────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #0f62fe 0%, #0043ce 100%);
+      color: #fff;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.25);
+    }
+    .logo { display: flex; align-items: center; gap: .6rem; font-size: 1.2rem; font-weight: 700; }
+    .logo svg { width: 28px; height: 28px; }
+    nav { display: flex; gap: .4rem; }
+    nav button {
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.25);
+      color: #fff;
+      padding: .4rem .9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .85rem;
+      transition: background .2s;
+    }
+    nav button:hover, nav button.active { background: rgba(255,255,255,.3); }
+    .status-dot {
+      width: 8px; height: 8px; background: var(--accent);
+      border-radius: 50%; display: inline-block; margin-right: 4px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; } 50% { opacity:.4; }
+    }
+
+    /* ── HERO ──────────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(160deg, #0f62fe 0%, #0043ce 55%, #001d6c 100%);
+      color: #fff;
+      text-align: center;
+      padding: 4rem 2rem 5rem;
+    }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; margin-bottom: .6rem; }
+    .hero p  { font-size: 1.05rem; opacity: .85; max-width: 520px; margin: 0 auto 2rem; }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat strong { display: block; font-size: 1.6rem; font-weight: 800; }
+    .hero-stat span   { font-size: .8rem; opacity: .75; }
+
+    /* ── LAYOUT ────────────────────────────────────────────────── */
+    main {
+      max-width: 1200px;
+      margin: -2.5rem auto 3rem;
+      padding: 0 1.5rem;
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "tabs  tabs"
+        "ticket chat"
+        "pay   pay";
+    }
+    @media(max-width: 780px) {
+      main { grid-template-columns: 1fr; grid-template-areas: "tabs" "ticket" "chat" "pay"; }
+    }
+
+    /* ── TABS ──────────────────────────────────────────────────── */
+    .tabs {
+      grid-area: tabs;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1rem 1.5rem .6rem;
+    }
+    .tab-list { display: flex; gap: .5rem; border-bottom: 2px solid var(--border); }
+    .tab-btn {
+      background: none; border: none; padding: .6rem 1.1rem;
+      cursor: pointer; font-size: .92rem; color: var(--muted);
+      border-bottom: 3px solid transparent; margin-bottom: -2px;
+      transition: color .2s, border-color .2s;
+    }
+    .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+
+    /* ── CARD ──────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.6rem;
+    }
+    .card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
+    .card h2 .icon { font-size: 1.2rem; }
+
+    /* ── TICKET FORM ───────────────────────────────────────────── */
+    .card.ticket { grid-area: ticket; }
+    label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: .3rem; color: var(--muted); }
+    input[type=text], input[type=email], select, textarea {
+      width: 100%; padding: .6rem .8rem; border: 1px solid var(--border);
+      border-radius: 6px; font-size: .92rem; font-family: inherit;
+      background: #fafafa; transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15,98,254,.15);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    .form-row { margin-bottom: 1rem; }
+    .form-row:last-of-type { margin-bottom: 0; }
+    .priority-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: .5rem; }
+    .priority-btn {
+      border: 2px solid var(--border); background: var(--bg);
+      border-radius: 6px; padding: .45rem .3rem;
+      text-align: center; cursor: pointer; font-size: .8rem; font-weight: 600;
+      transition: all .15s;
+    }
+    .priority-btn:hover { border-color: var(--brand); }
+    .priority-btn.sel-low    { border-color: var(--accent);  background: #defbe6; color: #0e6027; }
+    .priority-btn.sel-medium { border-color: var(--warn);    background: #fdf6e0; color: #7d4e17; }
+    .priority-btn.sel-high   { border-color: var(--danger);  background: #fff1f1; color: var(--danger); }
+    .btn {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .65rem 1.4rem; border-radius: 6px; border: none;
+      font-size: .92rem; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dk); transform: translateY(-1px); }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-success:hover { filter: brightness(1.08); }
+    .btn-full { width: 100%; justify-content: center; margin-top: 1.2rem; }
+    .ticket-success {
+      display: none; text-align: center; padding: 1.5rem;
+      background: #defbe6; border-radius: 8px; margin-top: 1rem;
+    }
+    .ticket-success .big { font-size: 2rem; margin-bottom: .4rem; }
+    .ticket-success strong { color: #0e6027; font-size: 1rem; }
+    .ticket-success p { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+
+    /* ── CHAT ──────────────────────────────────────────────────── */
+    .card.chat { grid-area: chat; display: flex; flex-direction: column; }
+    .chat-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .agent-info { display: flex; align-items: center; gap: .6rem; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg,#0f62fe,#a855f7);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: .85rem;
+    }
+    .agent-name { font-weight: 700; font-size: .9rem; }
+    .agent-status { font-size: .75rem; color: var(--accent); }
+    .chat-messages {
+      flex: 1; min-height: 260px; max-height: 300px;
+      overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 8px; padding: .8rem;
+      background: #fafafa; display: flex; flex-direction: column; gap: .6rem;
+    }
+    .msg { max-width: 80%; display: flex; flex-direction: column; gap: .15rem; }
+    .msg.agent { align-self: flex-start; }
+    .msg.user  { align-self: flex-end; }
+    .msg-bubble {
+      padding: .55rem .85rem; border-radius: 14px;
+      font-size: .87rem; line-height: 1.45;
+    }
+    .msg.agent .msg-bubble { background: #e8ecf4; color: var(--text); border-bottom-left-radius: 4px; }
+    .msg.user  .msg-bubble { background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-time { font-size: .7rem; color: var(--muted); }
+    .msg.user .msg-time { text-align: right; }
+    .typing {
+      display: flex; align-items: center; gap: 4px; padding: .4rem .7rem;
+      background: #e8ecf4; border-radius: 12px; width: fit-content;
+    }
+    .typing span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--muted);
+      animation: bounce 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: .2s; }
+    .typing span:nth-child(3) { animation-delay: .4s; }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+    .chat-input-row {
+      display: flex; gap: .5rem; margin-top: .8rem;
+    }
+    .chat-input-row input {
+      flex: 1; border-radius: 20px; padding: .55rem 1rem;
+    }
+    .chat-input-row button {
+      padding: .55rem 1rem; border-radius: 20px; border: none;
+      background: var(--brand); color: #fff; cursor: pointer; font-size: .85rem;
+      font-weight: 600; transition: background .2s;
+    }
+    .chat-input-row button:hover { background: var(--brand-dk); }
+    .chat-ticket-id {
+      font-size: .75rem; color: var(--muted); text-align: center; margin-top: .5rem;
+    }
+
+    /* ── PAYMENT ───────────────────────────────────────────────── */
+    .card.payment { grid-area: pay; }
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .plan {
+      border: 2px solid var(--border); border-radius: 10px; padding: 1.2rem;
+      cursor: pointer; transition: all .2s; position: relative;
+    }
+    .plan:hover { border-color: var(--brand); box-shadow: 0 4px 16px rgba(15,98,254,.12); }
+    .plan.selected { border-color: var(--brand); background: #edf4ff; }
+    .plan-badge {
+      position: absolute; top: -10px; right: 12px;
+      background: var(--brand); color: #fff;
+      font-size: .68rem; font-weight: 700; padding: .2rem .55rem; border-radius: 20px;
+    }
+    .plan-name { font-weight: 700; font-size: .95rem; margin-bottom: .25rem; }
+    .plan-price { font-size: 1.6rem; font-weight: 800; color: var(--brand); margin-bottom: .6rem; }
+    .plan-price span { font-size: .8rem; font-weight: 400; color: var(--muted); }
+    .plan-features { list-style: none; font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; gap: .3rem; }
+    .plan-features li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+
+    .pay-form { display: grid; gap: 1rem; }
+    .pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media(max-width: 520px) { .pay-row { grid-template-columns: 1fr; } }
+
+    .card-preview {
+      background: linear-gradient(135deg,#0f62fe,#a855f7);
+      border-radius: 12px; padding: 1.2rem 1.4rem; color: #fff;
+      font-family: 'Courier New', monospace;
+      margin-bottom: 1rem; position: relative; overflow: hidden;
+      min-height: 80px;
+    }
+    .card-preview::after {
+      content: '';
+      position: absolute; top: -30px; right: -30px;
+      width: 120px; height: 120px; border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .card-preview .cn { font-size: 1.1rem; letter-spacing: .18em; margin-bottom: .5rem; }
+    .card-preview .cf { display: flex; gap: 2rem; font-size: .78rem; opacity: .8; }
+    .pay-summary {
+      background: var(--bg); border-radius: 8px; padding: .9rem 1.1rem;
+      font-size: .9rem; display: flex; flex-direction: column; gap: .4rem;
+    }
+    .pay-line { display: flex; justify-content: space-between; }
+    .pay-line.total { font-weight: 700; font-size: 1.05rem; border-top: 1px solid var(--border); padding-top: .4rem; }
+    .pay-success {
+      display: none; text-align: center; padding: 2rem 1rem;
+    }
+    .pay-success .big { font-size: 3rem; margin-bottom: .5rem; }
+    .pay-success h3 { font-size: 1.2rem; margin-bottom: .3rem; }
+    .pay-success p { color: var(--muted); font-size: .85rem; }
+    .secure-badge { font-size: .75rem; color: var(--muted); text-align: center; margin-top: .6rem; }
+
+    /* ── FOOTER ────────────────────────────────────────────────── */
+    footer {
+      text-align: center; color: var(--muted); font-size: .8rem;
+      padding: 1.5rem; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="8" fill="rgba(255,255,255,0.2)"/>
+      <path d="M7 10h18M7 16h12M7 22h15" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="25" cy="22" r="4" fill="#42be65"/>
+      <path d="M23.5 22l1 1 2-2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Matt's Tech Support
+  </div>
+  <nav>
+    <button class="active" onclick="setTab('new')">New Ticket</button>
+    <button onclick="setTab('my')">My Tickets</button>
+    <button onclick="setTab('kb')">Knowledge Base</button>
+    <button style="background:rgba(66,190,101,.25); border-color:rgba(66,190,101,.5)">
+      <span class="status-dot"></span>Live Chat
+    </button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Expert Tech Support, Fast</h1>
+  <p>Submit a ticket, chat with Matt's team in real time, and pay only for what you need.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>4 min</strong><span>Avg. response time</span></div>
+    <div class="hero-stat"><strong>98.4%</strong><span>Satisfaction rate</span></div>
+    <div class="hero-stat"><strong>24/7</strong><span>Support available</span></div>
+    <div class="hero-stat"><strong>3,200+</strong><span>Issues resolved</span></div>
+  </div>
+</section>
+
+<!-- MAIN GRID -->
+<main>
+
+  <!-- TABS BAR -->
+  <div class="tabs">
+    <div class="tab-list">
+      <button class="tab-btn active" onclick="setTab('new')">Submit a Ticket</button>
+      <button class="tab-btn" onclick="setTab('my')">My Tickets (2)</button>
+      <button class="tab-btn" onclick="setTab('kb')">FAQ</button>
+    </div>
+  </div>
+
+  <!-- TICKET FORM -->
+  <div class="card ticket">
+    <h2><span class="icon">🎫</span> Open a Support Ticket</h2>
+
+    <form id="ticketForm" onsubmit="submitTicket(event)">
+      <div class="form-row">
+        <label for="tName">Full Name</label>
+        <input type="text" id="tName" placeholder="Jane Smith" required />
+      </div>
+      <div class="form-row">
+        <label for="tEmail">Email Address</label>
+        <input type="email" id="tEmail" placeholder="jane@example.com" required />
+      </div>
+      <div class="form-row">
+        <label for="tCategory">Category</label>
+        <select id="tCategory">
+          <option value="">— Select a category —</option>
+          <option>Hardware / Device Issues</option>
+          <option>Software / App Crashes</option>
+          <option>Network / WiFi / Internet</option>
+          <option>Virus / Malware Removal</option>
+          <option>Data Recovery</option>
+          <option>Setup & Configuration</option>
+          <option>Password / Account Access</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Priority</label>
+        <div class="priority-grid">
+          <div class="priority-btn" id="pLow"    onclick="setPriority('low')">🟢 Low</div>
+          <div class="priority-btn" id="pMedium" onclick="setPriority('medium')">🟡 Medium</div>
+          <div class="priority-btn" id="pHigh"   onclick="setPriority('high')">🔴 High</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="tDesc">Describe Your Issue</label>
+        <textarea id="tDesc" placeholder="Provide as much detail as possible — error messages, steps to reproduce, what you've already tried…" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
+        Submit Ticket
+      </button>
+    </form>
+
+    <div class="ticket-success" id="ticketSuccess">
+      <div class="big">🎉</div>
+      <strong>Ticket submitted successfully!</strong>
+      <p>Ticket <strong id="ticketId">#TKT-0000</strong> has been created.<br>
+         Check your email for confirmation. Average response: <b>4 minutes</b>.</p>
+      <button class="btn btn-primary" style="margin-top:1rem" onclick="resetTicket()">Submit Another</button>
+    </div>
+  </div>
+
+  <!-- LIVE CHAT -->
+  <div class="card chat">
+    <div class="chat-header">
+      <h2 style="margin:0"><span class="icon">💬</span> Live Chat</h2>
+      <div class="agent-info">
+        <div class="avatar">M</div>
+        <div>
+          <div class="agent-name">Matt (Tech Lead)</div>
+          <div class="agent-status"><span class="status-dot"></span>Online now</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg agent">
+        <div class="msg-bubble">Hey there! 👋 Welcome to Matt's Tech Support. How can I help you today?</div>
+        <div class="msg-time">Just now</div>
+      </div>
+      <div class="msg agent">
+        <div class="msg-bubble">If you have an open ticket, paste your ticket ID and I can pull it up right away!</div>
+        <div class="msg-time">Just now</div>
+      </div>
+    </div>
+
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Type a message…" onkeydown="chatKey(event)" />
+      <button onclick="sendChat()">Send</button>
+    </div>
+    <div class="chat-ticket-id" id="chatTicketRef"></div>
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="card payment">
+    <h2><span class="icon">💳</span> Pay for Support</h2>
+
+    <!-- Plans -->
+    <div class="plan-grid" id="planGrid">
+      <div class="plan" id="plan-quick" onclick="selectPlan('quick', 29)">
+        <div class="plan-name">Quick Fix</div>
+        <div class="plan-price">$29 <span>one-time</span></div>
+        <ul class="plan-features">
+          <li>1 issue resolved</li>
+          <li>Remote assistance</li>
+          <li>Up to 1 hr session</li>
+          <li>Email follow-up</li>
+        </ul>
+      </div>
+      <div class="plan selected" id="plan-standard" onclick="selectPlan('standard', 59)">
+        <div class="plan-badge">Most Popular</div>
+        <div class="plan-name">Standard</div>
+        <div class="plan-price">$59 <span>one-time</span></div>
+        <ul class="plan-features">
+          <li>Up to 3 issues</li>
+          <li>Remote + phone support</li>
+          <li>Up to 3 hr session</li>
+          <li>48 hr priority follow-up</li>
+        </ul>
+      </div>
+      <div class="plan" id="plan-pro" onclick="selectPlan('pro', 99)">
+        <div class="plan-name">Pro Monthly</div>
+        <div class="plan-price">$99 <span>/ month</span></div>
+        <ul class="plan-features">
+          <li>Unlimited tickets</li>
+          <li>Priority queue</li>
+          <li>Dedicated tech assigned</li>
+          <li>24/7 emergency line</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Card Preview -->
+    <div class="card-preview" id="cardPreview">
+      <div class="cn" id="previewNum">•••• •••• •••• ••••</div>
+      <div class="cf">
+        <span id="previewName">CARDHOLDER NAME</span>
+        <span id="previewExp">MM / YY</span>
+      </div>
+    </div>
+
+    <!-- Payment Form -->
+    <div id="payForm">
+      <div class="pay-form">
+        <div class="form-row">
+          <label for="pName">Name on Card</label>
+          <input type="text" id="pName" placeholder="Jane Smith" oninput="updateCard()" />
+        </div>
+        <div class="form-row">
+          <label for="pNum">Card Number</label>
+          <input type="text" id="pNum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)" />
+        </div>
+        <div class="pay-row">
+          <div class="form-row" style="margin:0">
+            <label for="pExp">Expiry</label>
+            <input type="text" id="pExp" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)" />
+          </div>
+          <div class="form-row" style="margin:0">
+            <label for="pCvv">CVV</label>
+            <input type="text" id="pCvv" placeholder="•••" maxlength="3" />
+          </div>
+        </div>
+      </div>
+
+      <div class="pay-summary" id="paySummary">
+        <div class="pay-line"><span>Plan</span><span id="summaryPlan">Standard</span></div>
+        <div class="pay-line"><span>Subtotal</span><span id="summarySubtotal">$59.00</span></div>
+        <div class="pay-line"><span>Processing fee</span><span>$0.00</span></div>
+        <div class="pay-line total"><span>Total due</span><span id="summaryTotal">$59.00</span></div>
+      </div>
+
+      <button class="btn btn-success btn-full" onclick="processPayment()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Pay Securely
+      </button>
+      <div class="secure-badge">🔒 256-bit SSL encrypted · No card details stored</div>
+    </div>
+
+    <div class="pay-success" id="paySuccess">
+      <div class="big">✅</div>
+      <h3>Payment Successful!</h3>
+      <p id="payConfirmMsg">Your Standard plan is now active. Matt's team will prioritise your ticket within minutes.</p>
+      <p style="margin-top:.5rem; font-weight:600; color:var(--brand)" id="payRef">REF: PAY-000000</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © 2026 Matt's Tech Support · All rights reserved ·
+  <a href="#" style="color:var(--brand)">Privacy Policy</a> ·
+  <a href="#" style="color:var(--brand)">Terms of Service</a>
+</footer>
+
+<script>
+  // ── TABS ──────────────────────────────────────────────────
+  function setTab(t) {
+    document.querySelectorAll('.tab-btn, nav button').forEach(b => b.classList.remove('active'));
+  }
+
+  // ── TICKET ────────────────────────────────────────────────
+  let priority = 'medium';
+  setPriority('medium');
+
+  function setPriority(p) {
+    priority = p;
+    ['low','medium','high'].forEach(x => {
+      const el = document.getElementById('p' + x.charAt(0).toUpperCase() + x.slice(1));
+      el.className = 'priority-btn';
+      if (x === p) el.classList.add('sel-' + p);
+    });
+  }
+
+  function submitTicket(e) {
+    e.preventDefault();
+    const id = '#TKT-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('ticketId').textContent = id;
+    document.getElementById('ticketForm').style.display = 'none';
+    document.getElementById('ticketSuccess').style.display = 'block';
+    document.getElementById('chatTicketRef').textContent = 'Active ticket: ' + id;
+
+    // auto-message in chat
+    setTimeout(() => addAgentMsg("I can see ticket " + id + " has just come in — let me take a look! 🔍"), 1800);
+    setTimeout(() => addAgentMsg("Could you give me a bit more context while I review the details?"), 4500);
+  }
+
+  function resetTicket() {
+    document.getElementById('ticketForm').reset();
+    document.getElementById('ticketForm').style.display = 'block';
+    document.getElementById('ticketSuccess').style.display = 'none';
+    setPriority('medium');
+  }
+
+  // ── CHAT ──────────────────────────────────────────────────
+  const responses = [
+    "Got it! Let me check that for you.",
+    "That's a common issue — here's what usually fixes it: try restarting the affected service first.",
+    "Can you tell me what operating system you're using?",
+    "Understood. Have you tried clearing the cache and temp files?",
+    "I'm pulling up the diagnostics now — give me just a moment.",
+    "That error typically means a driver conflict. I'll walk you through the fix step by step.",
+    "Great info, thanks! I'm going to remote in now — please accept the connection request.",
+    "All sorted! Let me know if that issue comes back.",
+  ];
+  let responseIndex = 0;
+
+  function chatKey(e) { if (e.key === 'Enter') sendChat(); }
+
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = '';
+
+    addUserMsg(text);
+
+    // typing indicator
+    const typingEl = document.createElement('div');
+    typingEl.className = 'msg agent';
+    typingEl.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+    const box = document.getElementById('chatMessages');
+    box.appendChild(typingEl);
+    box.scrollTop = box.scrollHeight;
+
+    setTimeout(() => {
+      typingEl.remove();
+      addAgentMsg(responses[responseIndex % responses.length]);
+      responseIndex++;
+    }, 1400 + Math.random() * 800);
+  }
+
+  function addUserMsg(text) {
+    const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const box = document.getElementById('chatMessages');
+    box.innerHTML += `<div class="msg user"><div class="msg-bubble">${escHtml(text)}</div><div class="msg-time">${now}</div></div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function addAgentMsg(text) {
+    const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const box = document.getElementById('chatMessages');
+    box.innerHTML += `<div class="msg agent"><div class="msg-bubble">${escHtml(text)}</div><div class="msg-time">${now}</div></div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── PAYMENT ───────────────────────────────────────────────
+  let selectedPlan = 'standard', selectedPrice = 59;
+
+  function selectPlan(plan, price) {
+    document.querySelectorAll('.plan').forEach(p => p.classList.remove('selected'));
+    document.getElementById('plan-' + plan).classList.add('selected');
+    selectedPlan = plan;
+    selectedPrice = price;
+    const names = {quick:'Quick Fix', standard:'Standard', pro:'Pro Monthly'};
+    document.getElementById('summaryPlan').textContent = names[plan];
+    document.getElementById('summarySubtotal').textContent = '$' + price + '.00';
+    document.getElementById('summaryTotal').textContent = '$' + price + '.00';
+  }
+
+  function updateCard() {
+    const n = document.getElementById('pName').value || 'CARDHOLDER NAME';
+    document.getElementById('previewName').textContent = n.toUpperCase().slice(0, 22);
+  }
+
+  function fmtCard(el) {
+    let v = el.value.replace(/\D/g,'').slice(0,16);
+    el.value = v.replace(/(.{4})/g,'$1 ').trim();
+    const display = el.value.padEnd(19,'•').replace(/\d/g,'•').split('').map((c,i)=> el.value[i]||'•').join('');
+    document.getElementById('previewNum').textContent = (el.value + ' •••• •••• •••• ••••').slice(0,19);
+    document.getElementById('previewExp').textContent = document.getElementById('pExp').value || 'MM / YY';
+  }
+
+  function fmtExp(el) {
+    let v = el.value.replace(/\D/g,'');
+    if (v.length > 2) v = v.slice(0,2) + ' / ' + v.slice(2,4);
+    el.value = v;
+    document.getElementById('previewExp').textContent = el.value || 'MM / YY';
+  }
+
+  function processPayment() {
+    const num  = document.getElementById('pNum').value.replace(/\s/g,'');
+    const name = document.getElementById('pName').value.trim();
+    const exp  = document.getElementById('pExp').value.trim();
+    const cvv  = document.getElementById('pCvv').value.trim();
+
+    if (!name || num.length < 16 || exp.length < 4 || cvv.length < 3) {
+      alert('Please fill in all payment details.');
+      return;
+    }
+
+    const planNames = {quick:'Quick Fix', standard:'Standard', pro:'Pro Monthly'};
+    const ref = 'PAY-' + Math.floor(100000 + Math.random() * 900000);
+    document.getElementById('payForm').style.display = 'none';
+    document.getElementById('planGrid').style.display = 'none';
+    document.getElementById('cardPreview').style.display = 'none';
+    document.getElementById('payConfirmMsg').textContent =
+      `Your ${planNames[selectedPlan]} plan ($${selectedPrice}) is now active. Matt's team will prioritise your ticket within minutes.`;
+    document.getElementById('payRef').textContent = 'REF: ' + ref;
+    document.getElementById('paySuccess').style.display = 'block';
+
+    setTimeout(() => addAgentMsg("Payment confirmed! 🎉 Your " + planNames[selectedPlan] + " plan is active — you're at the top of the queue."), 1000);
+  }
+</script>
+</body>
+</html>
